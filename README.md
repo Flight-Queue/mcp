@@ -141,17 +141,24 @@ report, an alert or a message and delete nothing.
 
 ## Events, tasks and forms
 
-Clients on MCP protocol revision `2026-07-28` also get three extensions. Older clients
-see no change.
+Clients on MCP protocol revision `2026-07-28` also get three extensions. ChatGPT can use
+Events over older revisions too. Other clients see no change.
 
 - **[Events](https://modelcontextprotocol.io/extensions/events/overview)**
-  (`io.modelcontextprotocol/events`): `events/list` and `events/poll`. Poll delivery only.
+  (`io.modelcontextprotocol/events`): webhook delivery (`events/subscribe`,
+  `events/unsubscribe`) and poll delivery (`events/poll`). `events/list` gives the schemas.
 
   | Event | Fires when | Plan |
   | --- | --- | --- |
   | `faa.delay_program` | The FAA starts or ends a ground stop or ground delay program. Filter by `airports`, `types`, `changes`. Replays up to 7 days from a cursor. | Free |
   | `wait_time.threshold_crossed` | An airport's security wait goes above (or below) `threshold_minutes`. | Premium |
   | `wait_time.spike` | An airport's security wait rises `rise_minutes` (default 15) from its recent low. | Premium |
+
+  Webhooks are signed with [Standard Webhooks](https://www.standardwebhooks.com/), and the
+  callback URL must answer a signed challenge before the first event. A subscription lasts
+  up to 24 hours, then the client refreshes it. An account can have 20. A failed delivery
+  is tried 5 times over about 13 minutes. New events arrive within 1 to 2 minutes of our
+  data changing.
 
 - **Tasks** (`io.modelcontextprotocol/tasks`): a read-only tool still running after
   about 4 seconds returns a task handle (`resultType: "task"`). Poll `tasks/get` for the
